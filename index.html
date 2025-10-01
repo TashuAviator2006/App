@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviator Game Signals</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #fdbb2d;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .status-label {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        .status-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .connected {
+            color: #4CAF50;
+        }
+        
+        .disconnected {
+            color: #f44336;
+        }
+        
+        .signals-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .signal-card {
+            background: rgba(30, 30, 60, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .signal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .signal-name {
+            font-size: 1rem;
+            color: #fdbb2d;
+            margin-bottom: 10px;
+        }
+        
+        .signal-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .signal-trend {
+            font-size: 0.9rem;
+            padding: 3px 8px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .trend-up {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+        }
+        
+        .trend-down {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+        
+        .trend-neutral {
+            background: rgba(255, 193, 7, 0.3);
+            color: #FFC107;
+        }
+        
+        .recent-signals {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .recent-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+        
+        .signal-list {
+            list-style-type: none;
+        }
+        
+        .signal-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .signal-time {
+            color: #aaa;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .connect-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .connect-btn:hover {
+            background: #45a049;
+        }
+        
+        .disconnect-btn {
+            background: #f44336;
+            color: white;
+        }
+        
+        .disconnect-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .refresh-btn {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .refresh-btn:hover {
+            background: #0b7dda;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #aaa;
+            font-size: 0.9rem;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 600px) {
+            .signals-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .status-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Aviator Game Signals</h1>
+            <p class="subtitle">Real-time signals from Aviator game server</p>
+        </header>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-label">Server Status</span>
+                <span class="status-value connected" id="server-status">Connected</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Last Update</span>
+                <span class="status-value" id="last-update">Just now</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Active Signals</span>
+                <span class="status-value" id="active-signals">8</span>
+            </div>
+        </div>
+        
+        <div class="signals-container" id="signals-container">
+            <!-- Signals will be generated by JavaScript -->
+        </div>
+        
+        <div class="recent-signals">
+            <h3 class="recent-title">Recent Signal History</h3>
+            <ul class="signal-list" id="signal-history">
+                <!-- Signal history will be generated by JavaScript -->
+            </ul>
+        </div>
+        
+        <div class="controls">
+            <button class="connect-btn" id="connect-btn">Connect</button>
+            <button class="disconnect-btn" id="disconnect-btn">Disconnect</button>
+            <button class="refresh-btn" id="refresh-btn">Refresh</button>
+        </div>
+        
+        <footer>
+            <p>Aviator Game Signals Display &copy; 2023 | This is a demonstration application</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sample signal data
+        const signalNames = [
+            "Multiplier", "Flight Time", "Altitude", "Speed", 
+            "Fuel Level", "Engine Temp", "Pressure", "Wind Speed"
+        ];
+        
+        // Initialize signals with random values
+        let signals = {};
+        signalNames.forEach(name => {
+            signals[name] = {
+                value: (Math.random() * 10).toFixed(2),
+                trend: Math.random() > 0.5 ? 'up' : (Math.random() > 0.5 ? 'down' : 'neutral')
+            };
+        });
+        
+        // Recent signal history
+        let signalHistory = [];
+        
+        // DOM elements
+        const signalsContainer = document.getElementById('signals-container');
+        const signalHistoryList = document.getElementById('signal-history');
+        const serverStatus = document.getElementById('server-status');
+        const lastUpdate = document.getElementById('last-update');
+        const activeSignals = document.getElementById('active-signals');
+        const connectBtn = document.getElementById('connect-btn');
+        const disconnectBtn = document.getElementById('disconnect-btn');
+        const refreshBtn = document.getElementById('refresh-btn');
+        
+        // Function to generate random signal data
+        function generateSignalData() {
+            Object.keys(signals).forEach(name => {
+                const oldValue = parseFloat(signals[name].value);
+                const change = (Math.random() - 0.5) * 2;
+                const newValue = Math.max(0.1, oldValue + change).toFixed(2);
+                
+                // Determine trend
+                let trend;
+                if (newValue > oldValue) trend = 'up';
+                else if (newValue < oldValue) trend = 'down';
+                else trend = 'neutral';
+                
+                signals[name] = {
+                    value: newValue,
+                    trend: trend
+                };
+            });
+            
+            // Add to history
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            signalHistory.unshift({
+                time: timeString,
+                signal: 'Multiplier',
+                value: signals['Multiplier'].value
+            });
+            
+            // Keep only last 5 history items
+            if (signalHistory.length > 5) {
+                signalHistory.pop();
+            }
+        }
+        
+        // Function to update the display
+        function updateDisplay() {
+            // Update signals
+            signalsContainer.innerHTML = '';
+            Object.keys(signals).forEach(name => {
+                const signal = signals[name];
+                const card = document.createElement('div');
+                card.className = 'signal-card';
+                
+                card.innerHTML = `
+                    <div class="signal-name">${name}</div>
+                    <div class="signal-value">${signal.value}</div>
+                    <div class="signal-trend ${'trend-' + signal.trend}">
+                        ${signal.trend === 'up' ? '↑' : (signal.trend === 'down' ? '↓' : '→')}
+                    </div>
+                `;
+                
+                signalsContainer.appendChild(card);
+            });
+            
+            // Update history
+            signalHistoryList.innerHTML = '';
+            signalHistory.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'signal-item';
+                li.innerHTML = `
+                    <span>${item.signal}: ${item.value}x</span>
+                    <span class="signal-time">${item.time}</span>
+                `;
+                signalHistoryList.appendChild(li);
+            });
+            
+            // Update status
+            lastUpdate.textContent = new Date().toLocaleTimeString();
+            activeSignals.textContent = Object.keys(signals).length;
+        }
+        
+        // Simulate server connection
+        let isConnected = true;
+        let updateInterval;
+        
+        function startUpdates() {
+            updateInterval = setInterval(() => {
+                generateSignalData();
+                updateDisplay();
+            }, 3000); // Update every 3 seconds
+        }
+        
+        function stopUpdates() {
+            clearInterval(updateInterval);
+        }
+        
+        // Button event handlers
+        connectBtn.addEventListener('click', () => {
+            if (!isConnected) {
+                isConnected = true;
+                serverStatus.textContent = 'Connected';
+                serverStatus.className = 'status-value connected';
+                startUpdates();
+                alert('Connected to Aviator game server');
+            }
+        });
+        
+        disconnectBtn.addEventListener('click', () => {
+            if (isConnected) {
+                isConnected = false;
+                serverStatus.textContent = 'Disconnected';
+                serverStatus.className = 'status-value disconnected';
+                stopUpdates();
+                alert('Disconnected from Aviator game server');
+            }
+        });
+        
+        refreshBtn.addEventListener('click', () => {
+            generateSignalData();
+            updateDisplay();
+            alert('Signals refreshed');
+        });
+        
+        // Initialize the application
+        function init() {
+            updateDisplay();
+            startUpdates();
+        }
+        
+        // Start the application
+        init();
+    </script>
+</body>
+</html>
